@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/ezoidc/ezoidc/pkg/models"
+	"github.com/ezoidc/ezoidc/pkg/static"
 )
 
 type HTTPClient interface {
@@ -33,6 +34,7 @@ func (c *APIClient) GetVariables(ctx context.Context, r *models.VariablesRequest
 		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+r.Token)
+	req.Header.Set("User-Agent", "ezoidc/"+static.Version)
 	resp, err := c.Do(req)
 	if err != nil {
 		return nil, err
