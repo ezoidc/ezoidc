@@ -83,18 +83,12 @@ func (m *E2E) TestAws(ctx context.Context) error {
 	srv := m.Localstack()
 	waitForLocalstack(ctx, srv)
 
-	server := dag.Container().
-		From(baseImage).
-		WithServiceBinding("localstack", srv).
-		WithEnvVariable("AWS_ENDPOINT_URL", "http://localstack:4566").
-		WithEnvVariable("AWS_ACCESS_KEY_ID", "000000000000").
-		WithEnvVariable("AWS_SECRET_ACCESS_KEY", "ignored").
-		WithMountedFile("/bin/ezoidc-server", m.EzoidcServer).
-		WithNewFile("/config.yaml", config.MarshalYAML()).
-		WithExposedPort(3501).
-		AsService(dagger.ContainerAsServiceOpts{
-			Args: []string{"/bin/ezoidc-server", "start", "/config.yaml"},
-		})
+	server := m.server(config.MarshalYAML(), func(c *dagger.Container) *dagger.Container {
+		return c.WithServiceBinding("localstack", srv).
+			WithEnvVariable("AWS_ENDPOINT_URL", "http://localstack:4566").
+			WithEnvVariable("AWS_ACCESS_KEY_ID", "000000000000").
+			WithEnvVariable("AWS_SECRET_ACCESS_KEY", "ignored")
+	})
 
 	output, err := dag.Container().
 		From(baseImage).

@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"dagger/e-2-e/internal/dagger"
 	"encoding/json"
 
 	"github.com/stretchr/testify/assert"
@@ -48,14 +47,7 @@ func (m *E2E) TestGithub(ctx context.Context) error {
 		LogLevel: "debug",
 	}
 
-	server := dag.Container().
-		From(baseImage).
-		WithMountedFile("/bin/ezoidc-server", m.EzoidcServer).
-		WithNewFile("/config.yaml", config.MarshalYAML()).
-		WithExposedPort(3501).
-		AsService(dagger.ContainerAsServiceOpts{
-			Args: []string{"/bin/ezoidc-server", "start", "/config.yaml"},
-		})
+	server := m.server(config.MarshalYAML())
 
 	output, err := dag.Container().
 		From(baseImage).

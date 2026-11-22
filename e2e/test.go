@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"dagger/e-2-e/internal/dagger"
 	"gopkg.in/yaml.v3"
 )
 
@@ -67,4 +68,21 @@ func (v *Variables) Exports() map[string]string {
 func (c *Configuration) MarshalYAML() string {
 	s, _ := yaml.Marshal(c)
 	return string(s)
+}
+
+var serverArgs = []string{"/bin/ezoidc-server", "start", "/config.yaml"}
+
+func (m *E2E) server(config string, extra ...func(*dagger.Container) *dagger.Container) *dagger.Service {
+	container := dag.Container().
+		From(baseImage).
+		WithMountedFile("/bin/ezoidc-server", m.EzoidcServer).
+		WithNewFile("/config.yaml", config)
+	for _, op := range extra {
+		container = op(container)
+	}
+	return container.
+		WithExposedPort(3501).
+		AsService(dagger.ContainerAsServiceOpts{
+			Args: serverArgs,
+		})
 }

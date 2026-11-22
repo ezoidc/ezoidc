@@ -67,18 +67,12 @@ func (m *E2E) Validation(
 			Args: []string{"dex", "serve", "/etc/dex/config.yaml"},
 		})
 
-	ezoidcServer := dag.Container().
-		From(baseImage).
-		WithMountedFile("/bin/ezoidc-server", m.EzoidcServer).
-		WithNewFile("/config.yaml", validationConfig).
-		WithEnvVariable("ENV_VAR", "value").
-		WithNewFile("/file.txt", "content").
-		WithServiceBinding("dex", dex).
-		WithExposedPort(3501).
-		WithExposedPort(9999).
-		AsService(dagger.ContainerAsServiceOpts{
-			Args: []string{"/bin/ezoidc-server", "start", "/config.yaml"},
-		})
+	ezoidcServer := m.server(validationConfig, func(c *dagger.Container) *dagger.Container {
+		return c.WithEnvVariable("ENV_VAR", "value").
+			WithNewFile("/file.txt", "content").
+			WithServiceBinding("dex", dex).
+			WithExposedPort(9999)
+	})
 
 	victoriaMetrics := dag.Container().
 		From("victoriametrics/victoria-metrics:latest@sha256:4bd592341587d669b7f57d54bbb82bd21ac8675f4e24234b7703a7c0f85197d8").

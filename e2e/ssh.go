@@ -60,14 +60,7 @@ func (m *E2E) TestSSHCert(ctx context.Context) error {
 		},
 	}
 
-	server := dag.Container().
-		From(baseImage).
-		WithMountedFile("/bin/ezoidc-server", m.EzoidcServer).
-		WithNewFile("/config.yaml", config.MarshalYAML()).
-		WithExposedPort(3501).
-		AsService(dagger.ContainerAsServiceOpts{
-			Args: []string{"/bin/ezoidc-server", "start", "/config.yaml"},
-		})
+	server := m.server(config.MarshalYAML())
 
 	output, err := dag.Container().
 		From(baseImage).

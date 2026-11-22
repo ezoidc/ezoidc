@@ -13,6 +13,7 @@ var goImage = "golang:alpine"
 type E2E struct {
 	Ezoidc       *dagger.File
 	EzoidcServer *dagger.File
+	PythonSDK    *dagger.Directory
 	dockerSocket *dagger.Socket
 	githubToken  *dagger.Secret
 	HelmChart    *dagger.Directory
@@ -44,6 +45,7 @@ func (m *E2E) Run(
 		"local":  m.TestLocal,
 		"ssh":    m.TestSSHCert,
 		"github": m.TestGithub,
+		"python": m.TestPythonSDK,
 	}
 
 	if len(only) == 0 {
@@ -64,7 +66,7 @@ func (m *E2E) Run(
 }
 
 func (m *E2E) Build(ctx context.Context,
-	// +ignore=["*", "!cmd/**", "!pkg/**", "!go.mod", "!go.sum", "**/*_test.go", "!chart/**"]
+	// +ignore=["*", "!cmd/**", "!pkg/**", "!sdk/python/**", "!go.mod", "!go.sum", "**/*_test.go", "!chart/**"]
 	src *dagger.Directory,
 ) (*E2E, error) {
 	goCache := dag.CacheVolume("go_cache")
@@ -87,6 +89,7 @@ func (m *E2E) Build(ctx context.Context,
 	m.Ezoidc = c.File("ezoidc")
 	m.EzoidcServer = c.File("ezoidc-server")
 	m.HelmChart = src.Directory("chart")
+	m.PythonSDK = src.Directory("sdk/python")
 	return m, nil
 }
 
