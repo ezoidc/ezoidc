@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"os"
@@ -79,7 +80,8 @@ var variablesEnvCmd = &cobra.Command{
 				continue
 			}
 
-			fmt.Printf("# %s\n", shellescape.Quote(value.Name))
+			name, _ := json.Marshal(value.Name)
+			fmt.Printf("# name: %s\n", name)
 			fmt.Printf(
 				"export %s=%s\n\n",
 				shellescape.Quote(value.Export),
