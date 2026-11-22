@@ -3,18 +3,22 @@ package main
 import (
 	"fmt"
 	"strings"
+	"sync"
 
 	"dagger/e-2-e/internal/dagger"
 	"gopkg.in/yaml.v3"
 )
 
 type Test struct {
+	mu    sync.Mutex
 	Error []string
 }
 
 var t = &Test{}
 
 func (t *Test) Errorf(format string, args ...any) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	t.Error = append(t.Error, fmt.Sprintf(format, args...))
 }
 

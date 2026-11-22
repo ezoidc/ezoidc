@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"golang.org/x/sync/errgroup"
 )
 
 var goImage = "golang:alpine"
@@ -54,8 +55,16 @@ func (m *E2E) Run(
 		}
 	}
 
+	var group errgroup.Group
+	group.SetLimit(2)
 	for _, test := range only {
-		assert.NoError(t, allTests[test](ctx), "Test `%s` failed", test)
+		group.Go(func() error {
+			assert.NoError(t, allTests[test](ctx), "Test `%s` failed", test)
+			return nil
+		})
+	}
+	if err := group.Wait(); err != nil {
+		return "", err
 	}
 
 	if err := t.Check(); err != nil {
