@@ -9,32 +9,12 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-var localstackImage = "localstack/localstack@sha256:1a27b99734456054146e284d1de44af5d72b9f66a62f8a1fd1e74dc328019ba8"
+var flociImage = "floci/floci@sha256:e84b1be922a9406852d88d5c7cdf9f76cdf83045bcf21a39d35b80473e433f39"
 var baseImage = "alpine:latest@sha256:25109184c71bdad752c8312a8623239686a9a2071e8825f20acb8f2198c3f659"
 
-func (m *E2E) Localstack() *dagger.Service {
-	localstackInit := "#!/bin/sh\nset -e\n"
-	ssmParams := map[string]struct {
-		Name  string
-		Value string
-		Type  string
-	}{
-		"param1": {"param1", "value1", "String"},
-		"param2": {"param2", "value2", "SecureString"},
-		"param3": {"param3", "item1,item2", "StringList"},
-	}
-
-	for name, param := range ssmParams {
-		localstackInit += fmt.Sprintf(
-			"awslocal ssm put-parameter --name %s --value %s --type %s\n",
-			name, param.Value, param.Type,
-		)
-	}
-
+func (m *E2E) Floci() *dagger.Service {
 	return dag.Container().
-		From(localstackImage).
-		WithEnvVariable("DEBUG", "1").
-		WithNewFile("/etc/localstack/init/ready.d/ssm.sh", localstackInit, dagger.ContainerWithNewFileOpts{Permissions: 0o755}).
+		From(flociImage).
 		WithExposedPort(4566).
 		AsService(dagger.ContainerAsServiceOpts{
 			UseEntrypoint: true,
@@ -80,12 +60,15 @@ func (m *E2E) TestAws(ctx context.Context) error {
 		},
 	}
 
-	srv := m.Localstack()
-	waitForLocalstack(ctx, srv)
+	srv := m.Floci()
+	if err := seedFloci(ctx, srv); err != nil {
+		return fmt.Errorf("seed Floci SSM parameters: %w", err)
+	}
 
 	server := m.server(config.MarshalYAML(), func(c *dagger.Container) *dagger.Container {
-		return c.WithServiceBinding("localstack", srv).
-			WithEnvVariable("AWS_ENDPOINT_URL", "http://localstack:4566").
+		return c.WithServiceBinding("floci", srv).
+			WithEnvVariable("AWS_ENDPOINT_URL", "http://floci:4566").
+			WithEnvVariable("AWS_REGION", "us-east-1").
 			WithEnvVariable("AWS_ACCESS_KEY_ID", "000000000000").
 			WithEnvVariable("AWS_SECRET_ACCESS_KEY", "ignored")
 	})
@@ -101,10 +84,14 @@ func (m *E2E) TestAws(ctx context.Context) error {
 		})).
 		WithExec([]string{"/bin/ezoidc", "variables", "json"}).
 		Stdout(ctx)
-	assert.NoError(t, err)
+	if err != nil {
+		return fmt.Errorf("read variables: %w", err)
+	}
 
 	variables := &Variables{}
-	_ = json.Unmarshal([]byte(output), variables)
+	if err := json.Unmarshal([]byte(output), variables); err != nil {
+		return fmt.Errorf("decode variables: %w", err)
+	}
 
 	assert.Equal(t, map[string]string{
 		"env":    "ignored",
@@ -120,18 +107,19 @@ func (m *E2E) TestAws(ctx context.Context) error {
 	return nil
 }
 
-func waitForLocalstack(ctx context.Context, srv *dagger.Service) error {
-	_, err := dag.Container().
-		From(localstackImage).
-		WithServiceBinding("localstack", srv).
+func seedFloci(ctx context.Context, srv *dagger.Service) error {
+	client := dag.Container().
+		From(flociImage).
+		WithServiceBinding("floci", srv).
+		WithEnvVariable("AWS_ENDPOINT_URL", "http://floci:4566").
+		WithEnvVariable("AWS_DEFAULT_REGION", "us-east-1").
+		WithEnvVariable("AWS_ACCESS_KEY_ID", "000000000000").
+		WithEnvVariable("AWS_SECRET_ACCESS_KEY", "ignored").
 		With(cacheBuster).
-		WithExec([]string{"bash", "-c", `
-			while ! curl -s http://localstack:4566/_localstack/init/ready | tee /dev/stderr | grep -q SUCCESSFUL; do
-				echo "waiting for localstack..."
-				sleep 1
-			done
-		`}).
-		Sync(ctx)
+		WithExec([]string{"aws", "ssm", "put-parameter", "--name", "param1", "--value", "value1", "--type", "String"}).
+		WithExec([]string{"aws", "ssm", "put-parameter", "--name", "param2", "--value", "value2", "--type", "SecureString"}).
+		WithExec([]string{"aws", "ssm", "put-parameter", "--name", "param3", "--value", "item1,item2", "--type", "StringList"})
 
+	_, err := client.Sync(ctx)
 	return err
 }
