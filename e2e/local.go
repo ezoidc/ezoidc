@@ -33,6 +33,12 @@ func (m *E2E) TestLocal(ctx context.Context) error {
 				},
 				"export": "FILE",
 			},
+			"credential": map[string]any{
+				"value": map[string]any{
+					"systemd.credential": "api_key",
+				},
+				"export": "CREDENTIAL",
+			},
 			"newline\nid": map[string]any{
 				"value":  "newline",
 				"export": "NEWLINE",
@@ -48,7 +54,9 @@ func (m *E2E) TestLocal(ctx context.Context) error {
 
 	server := m.server(config.MarshalYAML(), func(c *dagger.Container) *dagger.Container {
 		return c.WithEnvVariable("ENV_VAR", "value").
-			WithNewFile("/file.txt", "content")
+			WithNewFile("/file.txt", "content").
+			WithEnvVariable("CREDENTIALS_DIRECTORY", "/run/credentials/ezoidc.service").
+			WithNewFile("/run/credentials/ezoidc.service/api_key", "credential-value")
 	})
 
 	token := issuer.SignToken(map[string]any{
@@ -76,6 +84,7 @@ func (m *E2E) TestLocal(ctx context.Context) error {
 		"str":         "str",
 		"env":         "value",
 		"file":        "content",
+		"credential":  "credential-value",
 		"newline\nid": "newline",
 	}, variables.Values())
 
@@ -88,6 +97,7 @@ func (m *E2E) TestLocal(ctx context.Context) error {
 		"# name: \"str\"\nexport STR=str",
 		"# name: \"env\"\nexport ENV=value",
 		"# name: \"file\"\nexport FILE=content",
+		"# name: \"credential\"\nexport CREDENTIAL=credential-value",
 		"# name: \"newline\\nid\"\nexport NEWLINE=newline",
 	}, strings.Split(strings.TrimSpace(envOutput), "\n\n"))
 

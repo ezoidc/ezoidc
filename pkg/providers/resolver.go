@@ -25,6 +25,7 @@ func (r *Resolver) WithDefaultProviders() *Resolver {
 	r.Add("env", NewEnvProvider())
 	r.Add("string", NewStringProvider())
 	r.Add("file", NewFileProvider())
+	r.Add("systemd.credential", NewSystemdCredentialProvider())
 	r.Add("aws.ssm", NewSSMProvider())
 	r.Add("kubernetes.secret", NewKubernetesProvider())
 	return r

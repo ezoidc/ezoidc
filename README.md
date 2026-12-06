@@ -53,16 +53,17 @@ jobs:
 
 ## Features
 
-### Variables Providers
+### Variable Providers
 
-The server may be configured to fetch variables values from external sources rather than storing them directly in the configuration file. See [variable providers documentation](https://docs.ezoidc.dev/server/providers/) for more details.
+Instead of storing values directly in the configuration file, the server can fetch them from external sources. See the [variable providers documentation](https://docs.ezoidc.dev/server/providers/) for details.
 
-| Provider | Description |
+| Provider | Source |
 | --- | --- |
-| `file` | The variable value is read from a file on the server's filesystem. |
-| `env` | The variable value is read from an environment variable on the server. |
-| `aws.ssm` | The variable value is fetched from AWS Systems Manager Parameter Store. |
-| `kubernetes.secret` | The variable value is fetched from a Kubernetes Secret. |
+| `file` | File on the server's filesystem |
+| `env` | Environment variable on the server |
+| `aws.ssm` | AWS Systems Manager Parameter Store |
+| `kubernetes.secret` | Kubernetes Secret |
+| `systemd.credential` | systemd credential (`$CREDENTIALS_DIRECTORY`) |
 
 ## Utilities
 
