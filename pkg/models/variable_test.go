@@ -14,7 +14,7 @@ func TestVariableResolve(t *testing.T) {
 			ID:       "foo",
 		},
 		Export: "TEST",
-		Redact: &true_,
+		Redact: new(true),
 	}
 	v2 := v.Resolve("bar")
 

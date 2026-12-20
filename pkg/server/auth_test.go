@@ -39,9 +39,9 @@ func generateJWKS() *jose.JSONWebKeySet {
 	}
 }
 
-func sign(claims map[string]interface{}) string {
+func sign(claims map[string]any) string {
 	signer, _ := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: rsaKey}, &jose.SignerOptions{
-		ExtraHeaders: map[jose.HeaderKey]interface{}{
+		ExtraHeaders: map[jose.HeaderKey]any{
 			jose.HeaderKey("kid"): "someKeyID",
 			jose.HeaderKey("typ"): "JWT",
 		},
@@ -53,7 +53,7 @@ func sign(claims map[string]interface{}) string {
 func signWrongAlg() string {
 	key := []byte("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
 	signer, _ := jose.NewSigner(jose.SigningKey{Algorithm: jose.HS256, Key: key}, &jose.SignerOptions{})
-	token, _ := jwt.Signed(signer).Claims(map[string]interface{}{
+	token, _ := jwt.Signed(signer).Claims(map[string]any{
 		"iss":   "http://127.0.0.1:3000",
 		"aud":   "http://127.0.0.1:3000",
 		"valid": true,
@@ -63,12 +63,12 @@ func signWrongAlg() string {
 
 func signWrongKid() string {
 	signer, _ := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: rsaKey}, &jose.SignerOptions{
-		ExtraHeaders: map[jose.HeaderKey]interface{}{
+		ExtraHeaders: map[jose.HeaderKey]any{
 			jose.HeaderKey("kid"): "unknown",
 			jose.HeaderKey("typ"): "JWT",
 		},
 	})
-	token, _ := jwt.Signed(signer).Claims(map[string]interface{}{
+	token, _ := jwt.Signed(signer).Claims(map[string]any{
 		"iss":   "http://127.0.0.1:3000",
 		"aud":   "http://127.0.0.1:3000",
 		"valid": true,
@@ -98,7 +98,7 @@ func TestValidToken(t *testing.T) {
 	}{
 		{
 			code: 200,
-			token: sign(map[string]interface{}{
+			token: sign(map[string]any{
 				"iss":   issuer,
 				"aud":   issuer,
 				"exp":   time.Now().Add(time.Minute).Unix(),
@@ -108,7 +108,7 @@ func TestValidToken(t *testing.T) {
 		},
 		{
 			code: 401,
-			token: sign(map[string]interface{}{
+			token: sign(map[string]any{
 				"iss": issuer,
 				"aud": "wrong-audience",
 			}),
@@ -117,7 +117,7 @@ func TestValidToken(t *testing.T) {
 		},
 		{
 			code: 401,
-			token: sign(map[string]interface{}{
+			token: sign(map[string]any{
 				"iss": "unsupported-issuer",
 				"aud": cfg.Audience[0],
 			}),
@@ -138,7 +138,7 @@ func TestValidToken(t *testing.T) {
 		},
 		{
 			code: 401,
-			token: sign(map[string]interface{}{
+			token: sign(map[string]any{
 				"iss": issuer,
 				"aud": issuer,
 				"exp": time.Now().Add(-time.Minute).Unix(),
@@ -148,7 +148,7 @@ func TestValidToken(t *testing.T) {
 		},
 		{
 			code: 401,
-			token: sign(map[string]interface{}{
+			token: sign(map[string]any{
 				"iss": issuer,
 				"aud": issuer,
 				"nbf": time.Now().Add(2 * time.Minute).Unix(),
@@ -158,7 +158,7 @@ func TestValidToken(t *testing.T) {
 		},
 		{
 			code: 401,
-			token: sign(map[string]interface{}{
+			token: sign(map[string]any{
 				"iss": issuer,
 				"aud": issuer,
 				"iat": time.Now().Add(2 * time.Minute).Unix(),

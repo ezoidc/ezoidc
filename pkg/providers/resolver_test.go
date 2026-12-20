@@ -3,6 +3,7 @@ package providers
 import (
 	"context"
 	"fmt"
+	"maps"
 
 	"os"
 	"testing"
@@ -27,9 +28,7 @@ func (p *MockProvider) Read(ctx context.Context, variables map[string]string) (m
 	}
 
 	output := map[string]string{}
-	for name, value := range values {
-		output[name] = value
-	}
+	maps.Copy(output, values)
 
 	return output, nil
 }

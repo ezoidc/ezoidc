@@ -30,9 +30,9 @@ func NewIssuer() *Issuer {
 	}
 }
 
-func (i *Issuer) SignToken(claims map[string]interface{}) string {
+func (i *Issuer) SignToken(claims map[string]any) string {
 	signer, _ := jose.NewSigner(jose.SigningKey{Algorithm: jose.RS256, Key: i.PrivateKey}, &jose.SignerOptions{
-		ExtraHeaders: map[jose.HeaderKey]interface{}{
+		ExtraHeaders: map[jose.HeaderKey]any{
 			jose.HeaderKey("kid"): "someKeyID",
 			jose.HeaderKey("typ"): "JWT",
 		},

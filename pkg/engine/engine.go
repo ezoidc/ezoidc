@@ -109,7 +109,7 @@ func (e *Engine) Compile(ctx context.Context) error {
 		variableNames = append(variableNames, v.Name)
 	}
 
-	store := inmem.NewFromObject(map[string]interface{}{
+	store := inmem.NewFromObject(map[string]any{
 		"issuers":        e.Configuration.Issuers,
 		"variable_names": variableNames,
 		"version":        static.Version,
@@ -197,7 +197,7 @@ func (e *Engine) Print(ctx print.Context, msg string) error {
 	return nil
 }
 
-func (e *Engine) eval(ctx context.Context, input *EngineInput, out interface{}) error {
+func (e *Engine) eval(ctx context.Context, input *EngineInput, out any) error {
 	rs, err := e.Query.Eval(ctx,
 		rego.EvalInput(input),
 		rego.EvalPrintHook(e),

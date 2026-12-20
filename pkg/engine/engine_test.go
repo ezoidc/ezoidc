@@ -20,8 +20,6 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-var true_ = true
-
 func TestCompile(t *testing.T) {
 	ctx := context.TODO()
 	cfg := &models.Configuration{
@@ -71,7 +69,7 @@ func TestReadVariables(t *testing.T) {
 		`,
 		Variables: []models.Variable{
 			{Name: "not-allowed", Value: models.VariableValue{Provider: "string", ID: "asdf"}},
-			{Name: "allowed", Value: models.VariableValue{Provider: "string", ID: "bar"}, Redact: &true_},
+			{Name: "allowed", Value: models.VariableValue{Provider: "string", ID: "bar"}, Redact: new(true)},
 		},
 		Issuers: map[string]*models.Issuer{
 			"test": {
@@ -98,7 +96,7 @@ func TestReadVariables(t *testing.T) {
 	assert.NoError(t, err)
 
 	assert.ElementsMatch(t, []models.Variable{
-		{Name: "allowed", Value: models.VariableValue{String: "bar"}, Redact: &true_},
+		{Name: "allowed", Value: models.VariableValue{String: "bar"}, Redact: new(true)},
 		{Name: "defined", Value: models.VariableValue{String: "foo"}},
 	}, output.Variables)
 }

@@ -55,7 +55,7 @@ func ValidToken(config *models.Configuration, m *Metrics) gin.HandlerFunc {
 		c.Set("issuer", issuer.Name)
 
 		// verify token signature
-		var validatedClaims map[string]interface{}
+		var validatedClaims map[string]any
 		err = token.Claims(jose.JSONWebKeySet(*issuer.JWKS), &validatedClaims)
 		if err != nil {
 			authError(m, c, err.Error(), ReasonInvalidKid)

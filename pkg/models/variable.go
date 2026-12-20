@@ -9,7 +9,7 @@ import (
 
 type Variable struct {
 	Name   string        `json:"name,omitempty"`
-	Value  VariableValue `json:"value,omitempty"`
+	Value  VariableValue `json:"value"`
 	Export string        `json:"export,omitempty"`
 	Redact *bool         `json:"redact,omitempty"`
 }

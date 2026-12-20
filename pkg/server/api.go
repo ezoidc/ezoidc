@@ -148,7 +148,7 @@ func jsonLogs() gin.HandlerFunc {
 				line = line.Str("reason", reason)
 			}
 
-			if claims, ok := params.Keys["claims"].(map[string]interface{}); ok {
+			if claims, ok := params.Keys["claims"].(map[string]any); ok {
 				sub, _ := claims["sub"].(string)
 				iss, _ := claims["iss"].(string)
 				line = line.Str("sub", sub).Str("iss", iss)

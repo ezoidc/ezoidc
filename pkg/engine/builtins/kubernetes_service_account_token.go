@@ -85,39 +85,21 @@ func builtinKubernetesServiceAccountToken(bctx topdown.BuiltinContext, op *ast.T
 		switch key {
 		case "service_account":
 			serviceAccount, err = argString(key, valueTerm)
-			if err != nil {
-				return err
-			}
 		case "namespace":
 			namespace, err = argString(key, valueTerm)
-			if err != nil {
-				return err
-			}
 		case "audiences":
 			audiences, err = argStringArray(key, valueTerm)
-			if err != nil {
-				return err
-			}
 		case "expiration_seconds":
 			expirationSeconds, err = argNumber(key, valueTerm)
-			if err != nil {
-				return err
-			}
 		case "bound_object_kind":
 			boundObjectKind, err = argString(key, valueTerm)
-			if err != nil {
-				return err
-			}
 		case "bound_object_name":
 			boundObjectName, err = argString(key, valueTerm)
-			if err != nil {
-				return err
-			}
 		case "bound_object_uid":
 			boundObjectUID, err = argString(key, valueTerm)
-			if err != nil {
-				return err
-			}
+		}
+		if err != nil {
+			return err
 		}
 		return nil
 	})

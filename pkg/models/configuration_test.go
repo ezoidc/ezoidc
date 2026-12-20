@@ -12,8 +12,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-var true_ = true
-
 func init() {
 	log.Logger = zerolog.Nop()
 }
@@ -71,7 +69,7 @@ func TestReadConfiguration(t *testing.T) {
 							ID:       "ENV_KEY",
 							Provider: "env",
 						},
-						Redact: &true_,
+						Redact: new(true),
 					},
 				},
 				Issuers: map[string]*Issuer{
@@ -109,7 +107,7 @@ func TestGetIssuerConcurrentUnknownIssuers(t *testing.T) {
 	assert.NoError(t, err)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()

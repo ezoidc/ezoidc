@@ -34,6 +34,7 @@ type Configuration struct {
 	Policy        string         `json:"policy"`
 	Variables     map[string]any `json:"variables"`
 	Audience      string         `json:"audience"`
+	Algorithms    []string       `json:"algorithms"`
 	Issuers       map[string]any `json:"issuers"`
 	Listen        string         `json:"host"`
 	MetricsListen string         `yaml:"metrics_listen,omitempty"`

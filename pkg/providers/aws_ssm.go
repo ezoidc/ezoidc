@@ -21,7 +21,6 @@ func NewSSMProvider() *SSMProvider {
 }
 
 var (
-	true_     = true
 	batchSize = 10
 )
 
@@ -39,14 +38,11 @@ func (p *SSMProvider) Read(ctx context.Context, variables map[string]string) (ma
 
 	result := map[string]string{}
 	for i := 0; i < len(params); i += batchSize {
-		end := i + batchSize
-		if end > len(params) {
-			end = len(params)
-		}
+		end := min(i+batchSize, len(params))
 		log.Debug().Int("parameters", len(params[i:end])).Msg("get ssm parameters")
 		resp, err := p.Client.GetParameters(ctx, &ssm.GetParametersInput{
 			Names:          params[i:end],
-			WithDecryption: &true_,
+			WithDecryption: new(true),
 		})
 		if err != nil {
 			log.Warn().Err(err).Msg("failed to get ssm parameters")
