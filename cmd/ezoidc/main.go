@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -13,7 +14,6 @@ import (
 	"github.com/ezoidc/ezoidc/pkg/client"
 	"github.com/ezoidc/ezoidc/pkg/models"
 	"github.com/ezoidc/ezoidc/pkg/static"
-	"github.com/go-jose/go-jose/v4"
 	"github.com/go-jose/go-jose/v4/jwt"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
@@ -164,22 +164,20 @@ func main() {
 	}
 }
 
-var allAlgorithms = []jose.SignatureAlgorithm{
-	jose.RS256, jose.RS384, jose.RS512,
-	jose.ES256, jose.ES384, jose.ES512,
-	jose.PS256, jose.PS384, jose.PS512,
-}
-
 func audience(token string) (string, error) {
-	j, err := jwt.ParseSigned(token, allAlgorithms)
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 {
+		return "", fmt.Errorf("malformed token")
+	}
+
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("failed to decode token payload: %w", err)
 	}
 
 	var claims jwt.Claims
-	err = j.UnsafeClaimsWithoutVerification(&claims)
-	if err != nil {
-		return "", err
+	if err := json.Unmarshal(payload, &claims); err != nil {
+		return "", fmt.Errorf("failed to parse token claims: %w", err)
 	}
 
 	if len(claims.Audience) == 0 {
@@ -207,7 +205,10 @@ func (s *State) prepare() error {
 	}
 
 	if state.host == "" {
-		host, _ := audience(state.token)
+		host, err := audience(state.token)
+		if err != nil {
+			return fmt.Errorf("failed to determine host from token audience: %w", err)
+		}
 		state.host = host
 	}
 
